@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Prazo from '../../components/Prazo.astro';
+import Escolha from '../../components/Escolha.astro';
+import Selecao from '../../components/Selecao.astro';
+import taxas from '../../data/taxas-mercado.json';
+const dataCdi = taxas.cdi.data.split('-').reverse().join('/');
+---
+<Base
+  titulo="Simulador do CDI: CDB, LCI, LCA e poupança | popular.calc"
+  descricao="Veja quanto rende um CDB, LCI ou LCA em porcentagem do CDI, já com imposto de renda, e compare com a poupança."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Simulador do CDI.</h1>
+        <p class="apoio">Compare CDB, LCI ou LCA e poupança pelo que sobra depois do imposto. Troque o exemplo pelos seus números.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="par empilha">
+            <Campo id="inicial" rotulo="Valor inicial" prefixo="R$" />
+            <Campo id="aporte" rotulo="Aporte mensal" prefixo="R$" />
+          </div>
+          <Prazo />
+          <div class="par empilha">
+            <Campo id="cdb" rotulo="CDB" sufixo="% do CDI" />
+            <Campo id="lci" rotulo="LCI ou LCA" sufixo="% do CDI" />
+          </div>
+          <Selecao nome="emissao" rotulo="Emissão da LCI ou LCA" opcoes={[['nova', 'A partir de 2027 (paga 5%)'], ['antiga', 'Até 31/12/2026 (isenta)']]}
+            ajuda="Na opção isenta, só o valor inicial fica sem imposto. Os aportes futuros seguem a regra nova." />
+          <Campo id="cdi" rotulo="CDI ao ano" sufixo="%" ajuda={`Taxa de ${dataCdi}, do Banco Central. Se mudou, digite a atual.`} />
+        </form>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-final">Rende mais</h2>
+        <p class="principal" id="final"></p>
+        <dl class="numeros">
+          <div><dt>Total investido</dt><dd id="investido"></dd></div>
+          <div><dt>Rendimento líquido</dt><dd id="rendimento"></dd></div>
+          <div><dt>Imposto de renda</dt><dd id="imposto"></dd></div>
+        </dl>
+        <div class="rolagem lado-tabela" tabindex="0" role="region" aria-label="Comparação das opções"><table id="tabela-opcoes" class="compacta miuda"></table></div>
+        <ul class="marcos" id="marcos"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">Quanto rende a cada mês.</h2>
+        <p class="apoio">Cada ponto é o rendimento, já sem o imposto, caso o resgate fosse naquele mês. O CDB dá pequenos saltos quando o imposto cai de faixa. LCI e LCA novas só podem ser resgatadas depois de 6 meses.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Rendimento líquido acumulado</h3>
+        <div id="grafico-liquido"></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se o CDI mudar?</h2>
+        <p class="apoio">O CDI acompanha a Selic, e o rendimento muda junto. Veja o valor líquido no fim do prazo com um CDI menor e um maior. A poupança só muda se a Selic cair para 8,5% ou menos.</p>
+        <div class="formulario">
+          <Campo id="variacao" rotulo="Diferença entre os cenários" sufixo="p.p. ao ano" ajuda="Pontos percentuais somados e subtraídos do CDI." />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Valor líquido em cada cenário, em reais</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Tabela de cenários do CDI"><table id="tabela-cenarios" class="compacta"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Comparação</span>
+        <h2 class="titulo">Qual CDB empata?</h2>
+        <p class="apoio">Se o CDB pagar mais que o percentual da tabela, ele ganha da LCI ou LCA que você informou. A conta vale para um depósito único; com aportes mensais, o empate sobe um pouco.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua" id="rotulo-empate">CDB equivalente</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Tabela do CDB equivalente por prazo"><table id="tabela-empate" class="compacta"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="ferramentas">
+        <div>
+          <span class="olho">Detalhes</span>
+          <h2 class="titulo">Período a período.</h2>
+          <p class="apoio">Valores líquidos, em reais. O CSV traz os centavos.</p>
+        </div>
+        <div>
+          <Escolha nome="grupo" rotulo="Agrupar a tabela" opcoes={[['a', 'Por ano'], ['m', 'Por mês']]} />
+          <button class="botao" type="button" id="baixar">Baixar tabela (CSV)</button>
+        </div>
+      </div>
+      <div class="resultados rolagem alta" tabindex="0" role="region" aria-label="Tabela período a período"><table id="tabela-periodos" class="compacta"></table></div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>O que é 100% do CDI?</summary>
+          <p>O CDI é a taxa que os bancos usam entre si e fica perto da Selic. Um CDB de 100% do CDI rende essa taxa inteira; um de 90% rende 90% dela a cada dia útil.</p>
+          <p class="formula">taxa do dia = ((1 + CDI)^(1/252) − 1) × percentual</p>
+          <p>O ano tem 252 dias úteis na convenção do mercado. Aqui, cada mês conta 21 dias úteis.</p></details>
+        <details><summary>Quanto é o imposto do CDB?</summary>
+          <p>Ele incide só sobre o rendimento e cai com o tempo: 22,5% até 180 dias, 20% de 181 a 360, 17,5% de 361 a 720 e 15% acima de 720 dias. Cada aporte conta o próprio prazo, por isso os mais recentes pagam mais.</p></details>
+        <details><summary>LCI e LCA ainda são isentas?</summary>
+          <p>As emitidas até 31/12/2026 continuam isentas para pessoas físicas. As emitidas a partir de 1º de janeiro de 2027 pagam 5% sobre o rendimento, pela <a class="link" href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15588.htm">Lei nº 15.588/2026</a>. Se o título isento vencer e você aplicar de novo, a aplicação nova segue a regra nova.</p></details>
+        <details><summary>Como a poupança é calculada?</summary>
+          <p>Com a Selic acima de 8,5% ao ano, ela rende 0,5% ao mês mais a TR. Com a Selic até 8,5%, rende 70% da Selic mais a TR. Não paga imposto. Se você mudar o CDI, a Selic muda junto, mantendo a diferença atual entre as duas. A TR fica igual à última publicada ou, com a Selic até 8,5%, zerada, como aconteceu entre 2017 e 2021.</p></details>
+        <details><summary>E se eu resgatar antes de 30 dias?</summary>
+          <p>No CDB, há também o IOF, que leva 96% do rendimento no primeiro dia e diminui até zerar no 30º dia. O simulador parte de um mês, quando ele já não é cobrado.</p></details>
+        <details><summary>O que o simulador não considera?</summary>
+          <p>O CDI fica igual em todo o prazo, o que não acontece na vida real. O resgate é de tudo no fim, sem contar carência ou vencimento dos títulos. Também não entram inflação, risco do banco e limite do Fundo Garantidor de Créditos (FGC). É uma estimativa, não uma recomendação de investimento.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua simulação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/simulador-cdi.js';
+</script>

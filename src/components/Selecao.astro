@@ -1,0 +1,13 @@
+---
+/* Lista de opções com rótulo. opcoes: [[valor, texto], ...]. */
+const { nome, rotulo, opcoes, ajuda } = Astro.props;
+---
+<div class="campo">
+  <label for={nome}>{rotulo}</label>
+  <div class="caixa selecao">
+    <select id={nome} name={nome} aria-describedby={ajuda && `${nome}-ajuda`}>
+      {opcoes.map(([valor, texto]) => <option value={valor}>{texto}</option>)}
+    </select>
+  </div>
+  {ajuda && <p class="ajuda" id={`${nome}-ajuda`}>{ajuda}</p>}
+</div>

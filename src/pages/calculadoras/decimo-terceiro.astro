@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Selecao from '../../components/Selecao.astro';
+import { TABELAS } from '../../data/tabelas-trabalho.js';
+
+const { ano, inss, irrf } = TABELAS;
+const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const meses = Array.from({ length: 12 }, (_, i) => 12 - i).map((m) => [String(m), m === 12 ? '12 meses, ano inteiro' : m === 1 ? '1 mês' : `${m} meses`]);
+---
+<Base
+  titulo={`Calculadora de décimo terceiro ${ano} | popular.calc`}
+  descricao={`Calcule a primeira e a segunda parcela do décimo terceiro, integral ou proporcional, com INSS e imposto de renda pelas tabelas de ${ano}.`}
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Trabalho</span>
+        <h1 class="titulo">Décimo terceiro.</h1>
+        <p class="apoio">Para quem tem carteira assinada. Os números abaixo são um exemplo. Troque pelos seus.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <Campo id="salario" rotulo="Salário bruto de dezembro" prefixo="R$" />
+          <Selecao nome="meses" rotulo="Meses trabalhados no ano" opcoes={meses} ajuda="O mês com 15 dias ou mais de trabalho conta inteiro." />
+          <Campo id="variaveis" rotulo="Média mensal de extras" prefixo="R$" ajuda="Horas extras, comissões e adicionais, na média do ano." />
+          <Campo id="dependentes" rotulo="Dependentes no imposto de renda" />
+          <Campo id="pensao" rotulo="Pensão descontada do décimo terceiro" prefixo="R$" ajuda="Só a definida pela Justiça ou em escritura." />
+          <Campo id="primeira" rotulo="Primeira parcela já recebida" prefixo="R$" ajuda="Deixe vazio para usar metade do total. Use 0 se vai receber tudo de uma vez." />
+        </form>
+        <p class="ajuda nota">Tabelas de {ano}: <a class="link" href={inss.fonte}>INSS</a> e <a class="link" href={irrf.fonte}>Receita Federal</a>.</p>
+        <p class="ajuda nota" id="aviso-ano" hidden></p>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua">Décimo terceiro líquido</h2>
+        <p class="principal" id="principal"></p>
+        <p class="apoio resumo" id="frase"></p>
+        <dl class="numeros">
+          <div><dt>Primeira parcela, até 30 de novembro</dt><dd id="primeira-valor"></dd></div>
+          <div><dt>Segunda parcela, até 20 de dezembro</dt><dd id="segunda-valor"></dd></div>
+        </dl>
+        <h3 class="olho com-regua">Como chega à segunda parcela</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Conta da segunda parcela"><table id="tabela-parcelas" class="compacta quebra"></table></div>
+        <ul class="marcos sem-topo" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">Quanto vale cada mês?</h2>
+        <p class="apoio">Cada mês trabalhado soma 1/12 do salário. Com valores menores, os descontos também pesam menos.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Décimo terceiro por meses trabalhados</h3>
+        <div id="grafico-meses"></div>
+        <h3 class="olho com-regua entre">Mês a mês</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Décimo terceiro por meses trabalhados"><table id="tabela-meses" class="compacta"></table></div>
+        <p class="ajuda nota" id="nota-pensao" hidden>O gráfico e esta tabela não descontam a pensão.</p>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Detalhes</span>
+        <h2 class="titulo">Passo a passo.</h2>
+        <p class="apoio">Os descontos usam o valor total do décimo terceiro, sem somar o salário do mês. A empresa pode arredondar de outro jeito, com diferença de centavos.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">1. INSS, faixa por faixa</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do INSS"><table id="tabela-inss" class="compacta"></table></div>
+        <h3 class="olho com-regua entre">2. Imposto de renda</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do imposto de renda"><table id="tabela-irrf" class="compacta quebra"></table></div>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a fórmula?</summary>
+          <p class="formula">décimo terceiro = (salário + média de extras) × meses / 12</p>
+          <p>Vale o salário de dezembro, mesmo que você tenha recebido menos no resto do ano.</p></details>
+        <details><summary>Por que a segunda parcela é menor?</summary>
+          <p>A primeira é paga sem descontos. O INSS e o imposto de renda são calculados sobre o valor total e saem todos da segunda.</p></details>
+        <details><summary>Quem recebe até {reais(irrf.reducao.totalAte)} paga imposto?</summary>
+          <p>Não. A redução que zera o imposto até esse valor também vale para o décimo terceiro, que é calculado separado do salário. Entre {reais(irrf.reducao.totalAte)} e {reais(irrf.reducao.parcialAte)}, a redução vai diminuindo até acabar.</p></details>
+        <details><summary>Como contar os meses de quem entrou no meio do ano?</summary>
+          <p>Conte os meses em que você trabalhou 15 dias ou mais. Quem entrou em 10 de março, por exemplo, conta de março a dezembro: 10 meses. Faltas sem justificativa podem tirar um mês da conta.</p></details>
+        <details><summary>Minha primeira parcela não foi metade. Por quê?</summary>
+          <p>Ela usa o salário do mês anterior ao pagamento. Se você teve aumento depois, ou entrou durante o ano, a primeira pode ter sido menor. Coloque o valor recebido no campo “Primeira parcela já recebida” e a segunda se ajusta.</p></details>
+        <details><summary>E quem recebe comissão ou horas extras?</summary>
+          <p>Entra a média do ano. Como dezembro ainda não terminou, a empresa usa os valores até novembro e acerta a diferença até 10 de janeiro.</p></details>
+        <details><summary>E em caso de demissão?</summary>
+          <p>O décimo terceiro proporcional é pago na rescisão, menos na demissão por justa causa. As outras verbas da rescisão não entram nesta conta.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá o seu salário.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/decimo-terceiro.js';
+</script>

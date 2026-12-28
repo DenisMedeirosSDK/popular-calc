@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Ilustracao from '../components/Ilustracao.astro';
+import { calculadoras, endereco } from '../data/calculadoras.js';
+
+const INICIAL = 'juros-compostos'; // banner de quem ainda não abriu nenhuma calculadora
+const prontas = calculadoras.filter((c) => c.slug);
+const grupos = [...new Set(calculadoras.map((c) => c.grupo))];
+---
+<Base
+  titulo="popular.calc: calculadoras para o dia a dia"
+  descricao="Calculadoras gratuitas de finanças, trabalho e dia a dia. Comece pelos juros compostos, com gráficos e projeções."
+>
+  <main id="conteudo">
+    <section class="miolo abertura">
+      <h1>Calculadoras para o dia a dia.</h1>
+      <p>Faça a conta, veja o gráfico e entenda o resultado. As contas rodam no seu navegador e não são enviadas a lugar nenhum.</p>
+    </section>
+
+    <div class="miolo">
+      {prontas.map((c) => (
+        <a class="cartao convite" href={endereco(c)} data-slug={c.slug} hidden={c.slug !== INICIAL}>
+          <div class="duas">
+            <div>
+              <span class="olho"><span class="usada" hidden>Última usada · </span>{c.grupo}</span>
+              <h2 class="titulo">{c.nome}.</h2>
+              <p class="apoio">{c.descricao}</p>
+              <span class="botao">Abrir calculadora</span>
+            </div>
+            <Ilustracao slug={c.slug} />
+          </div>
+        </a>
+      ))}
+      {/* Roda antes de a página aparecer, para o banner não trocar na frente de quem visita. */}
+      <script is:inline>
+        (() => {
+          const mostrarUltima = () => {
+            let ultima = null;
+            try { ultima = localStorage.getItem('ultima-calculadora'); } catch { /* sem armazenamento, fica o banner inicial */ }
+            const banners = [...document.querySelectorAll('.convite')];
+            const usado = banners.find((b) => b.dataset.slug === ultima);
+            if (!usado) return;
+            for (const b of banners) b.hidden = b !== usado;
+            usado.querySelector('.usada').hidden = false;
+          };
+          mostrarUltima();
+          addEventListener('pageshow', (e) => e.persisted && mostrarUltima()); // volta pelo botão do navegador
+        })();
+      </script>
+    </div>
+
+    <section class="miolo catalogo" id="calculadoras">
+      <div class="duas">
+        <div>
+          <p class="titulo">Todas as calculadoras.</p>
+          <p class="apoio" style="margin-top:14px">As disponíveis já funcionam. As outras entram uma a uma.</p>
+        </div>
+        <div>
+          {grupos.map((grupo) => (
+            <Fragment>
+              <h2 class="olho" style="padding-bottom:10px">{grupo}</h2>
+              <ul class="lista">
+                {calculadoras.filter((c) => c.grupo === grupo).map((c) => (
+                  <li>
+                    <h3>{c.slug ? <a href={endereco(c)}>{c.nome}</a> : c.nome}</h3>
+                    <span class:list={['estagio', { pronta: c.slug }]}>{c.slug ? 'Disponível' : 'Planejada'}</span>
+                    <p>{c.descricao}</p>
+                  </li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

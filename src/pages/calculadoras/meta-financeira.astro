@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Taxas from '../../components/Taxas.astro';
+import Prazo from '../../components/Prazo.astro';
+import Escolha from '../../components/Escolha.astro';
+---
+<Base
+  titulo="Calculadora de meta financeira | popular.calc"
+  descricao="Descubra quanto guardar por mês para alcançar uma meta, ou em quanto tempo você chega lá. Com juros, inflação, gráfico e cenários."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Meta financeira.</h1>
+        <p class="apoio">Os números abaixo são um exemplo. Troque pelos seus e o resultado muda na hora.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="campo">
+            <p class="rotulo" aria-hidden="true">O que você quer descobrir?</p>
+            <Escolha nome="modo" rotulo="O que você quer descobrir?" opcoes={[['aporte', 'Quanto guardar'], ['tempo', 'Em quanto tempo']]} />
+          </div>
+          <div class="par empilha">
+            <Campo id="meta" rotulo="Valor da meta" prefixo="R$" />
+            <Campo id="inicial" rotulo="Já tenho guardado" prefixo="R$" />
+          </div>
+          <div id="bloco-prazo"><Prazo /></div>
+          <div id="bloco-aporte" hidden><Campo id="aporte" rotulo="Posso guardar por mês" prefixo="R$" /></div>
+          <Taxas />
+          <Campo id="inflacao" rotulo="Inflação ao ano (opcional)" sufixo="%" ajuda="Aumenta a meta com o tempo, para ela comprar o mesmo que hoje." />
+        </form>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-principal">Guarde por mês</h2>
+        <p class="principal" id="principal"></p>
+        <dl class="numeros">
+          <div><dt>Total investido</dt><dd id="investido"></dd></div>
+          <div><dt>Total em juros</dt><dd id="juros"></dd></div>
+          <div id="bloco-corrigida" hidden><dt>Meta corrigida pela inflação</dt><dd id="corrigida"></dd></div>
+        </dl>
+        <div id="grafico-meta"></div>
+        <ul class="marcos" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo" id="titulo-alternativas">E se o prazo mudar?</h2>
+        <p class="apoio" id="apoio-alternativas"></p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua" id="rotulo-alternativas">Aporte necessário por prazo</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Alternativas de prazo ou aporte"><table id="tabela-alternativas"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se render menos?</h2>
+        <p class="apoio">Taxas variam. Compare o plano com um rendimento menor e um maior antes de decidir.</p>
+        <div class="formulario">
+          <Campo id="variacao" rotulo="Diferença entre os cenários" sufixo="p.p. ao ano" ajuda="Pontos percentuais somados e subtraídos da taxa anual." />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Plano em cada cenário</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cenários de taxa"><table id="tabela-taxas"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="ferramentas">
+        <div>
+          <span class="olho">Detalhes</span>
+          <h2 class="titulo">O caminho até a meta.</h2>
+        </div>
+        <div>
+          <Escolha nome="grupo" rotulo="Agrupar a tabela" opcoes={[['a', 'Por ano'], ['m', 'Por mês']]} />
+          <button class="botao" type="button" id="baixar">Baixar tabela (CSV)</button>
+        </div>
+      </div>
+      <div class="resultados rolagem alta" tabindex="0" role="region" aria-label="Tabela período a período"><table id="tabela-periodos"></table></div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Quais são as fórmulas?</summary>
+          <p class="formula">A = (M − C × (1 + i)^n) × i / ((1 + i)^n − 1)</p>
+          <p>A é o aporte mensal, M a meta, C o valor já guardado, i a taxa ao mês e n o número de meses. Para achar o tempo, o saldo é calculado mês a mês até alcançar a meta.</p></details>
+        <details><summary>Quando o aporte entra na conta?</summary>
+          <p>No fim de cada mês, então ele começa a render no mês seguinte.</p></details>
+        <details><summary>Para que serve o campo de inflação?</summary>
+          <p>Se os preços sobem, o que custa R$ 50.000 hoje custará mais daqui a alguns anos. Com a inflação preenchida, a meta cresce junto, e o plano mostra quanto guardar para comprar a mesma coisa no futuro.</p></details>
+        <details><summary>O resultado já desconta imposto de renda?</summary>
+          <p>Não. Também não entram taxas de administração. Para um plano mais seguro, use uma taxa já descontada do imposto.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua simulação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/meta-financeira.js';
+</script>

@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Escolha from '../../components/Escolha.astro';
+import Selecao from '../../components/Selecao.astro';
+import { TABELAS } from '../../data/tabelas-trabalho.js';
+
+const { ano, inss, irrf } = TABELAS;
+const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const direitos = [['30', 'Até 5 faltas: 30 dias'], ['24', 'De 6 a 14 faltas: 24 dias'], ['18', 'De 15 a 23 faltas: 18 dias'], ['12', 'De 24 a 32 faltas: 12 dias']];
+const naoSim = [['nao', 'Não'], ['sim', 'Sim']];
+---
+<Base
+  titulo={`Calculadora de férias ${ano} | popular.calc`}
+  descricao={`Calcule quanto você recebe nas férias, com um terço, venda de dias, INSS e imposto de renda pelas tabelas de ${ano}.`}
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Trabalho</span>
+        <h1 class="titulo">Férias.</h1>
+        <p class="apoio">Para quem tem carteira assinada. Os números abaixo são um exemplo. Troque pelos seus.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <Campo id="salario" rotulo="Salário bruto por mês" prefixo="R$" />
+          <Campo id="variaveis" rotulo="Média mensal de extras" prefixo="R$" ajuda="Horas extras, comissões e adicionais, na média de 12 meses." />
+          <Selecao nome="direito" rotulo="Faltas sem justificativa" opcoes={direitos} ajuda="Conte as faltas dos 12 meses que deram direito às férias." />
+          <div class="campo">
+            <p class="rotulo" aria-hidden="true" id="rotulo-vender">Vender um terço das férias?</p>
+            <Escolha nome="vender" rotulo="Vender um terço das férias" opcoes={naoSim} />
+          </div>
+          <Campo id="dias" rotulo="Dias de descanso agora" sufixo="dias" ajuda="Deixe vazio para tirar todos os dias de uma vez." />
+          <div class="campo">
+            <p class="rotulo" aria-hidden="true">Receber junto a primeira parcela do décimo terceiro?</p>
+            <Escolha nome="decimo" rotulo="Receber junto a primeira parcela do décimo terceiro" opcoes={naoSim} />
+          </div>
+          <Campo id="dependentes" rotulo="Dependentes no imposto de renda" />
+          <Campo id="pensao" rotulo="Pensão descontada das férias" prefixo="R$" ajuda="Só a definida pela Justiça ou em escritura." />
+        </form>
+        <p class="ajuda nota">Tabelas de {ano}: <a class="link" href={inss.fonte}>INSS</a> e <a class="link" href={irrf.fonte}>Receita Federal</a>.</p>
+        <p class="ajuda nota" id="aviso-ano" hidden></p>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua">Você recebe até 2 dias antes das férias</h2>
+        <p class="principal" id="principal"></p>
+        <p class="apoio resumo" id="frase"></p>
+        <h3 class="olho com-regua entre">Recibo de férias</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Recibo de férias"><table id="tabela-recibo" class="compacta quebra"></table></div>
+        <ul class="marcos sem-topo" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Comparação</span>
+        <h2 class="titulo">Vale a pena vender dias?</h2>
+        <p class="apoio">O valor bruto do recibo é o mesmo, mas com menos descontos. Além disso, você recebe o salário dos dias que trabalhar.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua" id="titulo-venda">Tirando todos os dias de uma vez</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Comparação entre vender e não vender"><table id="tabela-venda" class="compacta quebra"></table></div>
+        <ul class="marcos sem-topo" id="frase-venda"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se você dividir as férias?</h2>
+        <p class="apoio">Dá para dividir em até três períodos: um com pelo menos 14 dias e os outros com pelo menos 5. Cada período tem seu recibo.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Férias por dias de descanso, sem venda</h3>
+        <div id="grafico-dias"></div>
+        <h3 class="olho com-regua entre">Quanto cai na conta</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Valor por dias de descanso"><table id="tabela-dias" class="compacta"></table></div>
+        <p class="ajuda nota">Valores sem venda de dias, pensão ou décimo terceiro.</p>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Detalhes</span>
+        <h2 class="titulo">Passo a passo.</h2>
+        <p class="apoio">O imposto é calculado só sobre as férias, sem somar o salário do mês. A empresa pode arredondar de outro jeito, com diferença de centavos.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">1. INSS, faixa por faixa</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do INSS"><table id="tabela-inss" class="compacta"></table></div>
+        <h3 class="olho com-regua entre">2. Imposto de renda</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do imposto de renda"><table id="tabela-irrf" class="compacta quebra"></table></div>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a fórmula?</summary>
+          <p class="formula">férias = (salário + média de extras) / 30 × dias de descanso</p>
+          <p class="formula">um terço = férias / 3</p>
+          <p>Os dias vendidos seguem a mesma conta, também com um terço.</p></details>
+        <details><summary>Por que recebo pouco no mês seguinte?</summary>
+          <p>O pagamento das férias já é o salário dos dias de descanso, só que adiantado. Quando você volta, recebe apenas pelos dias trabalhados. Vale guardar uma parte.</p></details>
+        <details><summary>Quais descontos entram nos dias vendidos?</summary>
+          <p>O valor dos dias vendidos não tem desconto. Sobre o terço deles, a Receita Federal cobra imposto de renda (Solução de Consulta Cosit nº 209, de 2021), mas não há INSS. Algumas empresas e decisões judiciais tratam esse terço como isento.</p></details>
+        <details><summary>Férias de até {reais(irrf.reducao.totalAte)} pagam imposto?</summary>
+          <p>Não há desconto no recibo quando as férias, com um terço, somam até esse valor. Entre {reais(irrf.reducao.totalAte)} e {reais(irrf.reducao.parcialAte)}, o desconto é reduzido. Na declaração anual, as férias se somam aos outros rendimentos do ano.</p></details>
+        <details><summary>O INSS do meu recibo pode ser diferente?</summary>
+          <p>Pode. O INSS considera tudo o que você ganhou no mês. Se as férias passam de um mês para outro, ou se você trabalhou parte do mês, a empresa divide ou soma os valores antes de aplicar as faixas. Aqui, a conta usa só as férias.</p></details>
+        <details><summary>Até quando posso pedir a venda?</summary>
+          <p>Até 15 dias antes de completar os 12 meses de trabalho que dão direito às férias. Dentro desse prazo, a escolha é sua. Depois, depende da empresa. Nas férias coletivas, a venda depende de acordo com o sindicato.</p></details>
+        <details><summary>E se a empresa atrasar as férias?</summary>
+          <p>Se as férias começarem depois do prazo, de 12 meses após você ganhar o direito, a empresa deve pagar em dobro. Esta conta não inclui a dobra nem as férias pagas em caso de demissão.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá o seu salário.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/ferias.js';
+</script>

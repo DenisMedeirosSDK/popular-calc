@@ -1,0 +1,11 @@
+---
+import Escolha from './Escolha.astro';
+---
+<div class="campo">
+  <label for="prazo">Prazo</label>
+  <div class="par">
+    <div class="caixa"><input id="prazo" type="text" inputmode="decimal" autocomplete="off" aria-describedby="prazo-erro"></div>
+    <Escolha nome="unidade" rotulo="Unidade do prazo" opcoes={[['a', 'Anos'], ['m', 'Meses']]} />
+  </div>
+  <p class="erro" id="prazo-erro" hidden></p>
+</div>

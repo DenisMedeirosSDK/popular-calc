@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+---
+<Base
+  titulo="Comparador de whey protein: qual compensa mais | popular.calc"
+  descricao="Compare dois wheys pelo preço de cada 100 g de proteína, com cupom de desconto, custo por dose e duração do pacote."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Dia a dia</span>
+        <h1 class="titulo">Comparador de whey protein.</h1>
+        <p class="apoio">Descubra qual dos dois entrega proteína mais barata. Troque o exemplo pelos dados do rótulo e do anúncio.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="par">
+            {[1, 2].map((n) => (
+              <fieldset class="produto">
+                <legend class="olho">Produto {n}</legend>
+                <Campo id={`peso${n}`} rotulo="Peso do pacote" sufixo="g" />
+                <Campo id={`porcao${n}`} rotulo="Porção" sufixo="g" />
+                <Campo id={`proteina${n}`} rotulo="Proteína na porção" sufixo="g" />
+                <Campo id={`preco${n}`} rotulo="Preço" prefixo="R$" />
+                <Campo id={`cupom${n}`} rotulo="Cupom (opcional)" sufixo="%" />
+              </fieldset>
+            ))}
+          </div>
+        </form>
+      </div>
+      <div class="resultados">
+        <span class="olho com-regua">Resultado</span>
+        <h2 class="titulo veredito" id="rotulo-final"></h2>
+        <div class="placar">
+          {[1, 2].map((n) => (
+            <div class="placar-item" id={`placar${n}`}>
+              <p class="placar-nome">Produto {n} <span class="selo" hidden>Melhor compra</span></p>
+              <p class="placar-valor" id={`valor${n}`}></p>
+              <p class="ajuda">por 100 g de proteína</p>
+            </div>
+          ))}
+        </div>
+        <div class="rolagem lado-tabela" tabindex="0" role="region" aria-label="Comparação dos produtos"><table id="tabela-produtos" class="compacta quebra"></table></div>
+        <ul class="marcos" id="marcos"></ul>
+        <div class="compartilhar">
+          <button class="botao" type="button" id="compartilhar">Compartilhar comparação</button>
+          <span class="ajuda" id="aviso-compartilhar" role="status"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Rótulo</span>
+        <h2 class="titulo">Onde achar os números.</h2>
+        <p class="apoio">O peso fica na frente do pacote. A porção e a proteína ficam na tabela nutricional. Use a coluna da porção, não a de 100 g.</p>
+      </div>
+      <div>
+        <h3 class="olho com-regua">Exemplo de rótulo</h3>
+        <div class="rotulo">
+          <p class="rotulo-titulo">Informação nutricional</p>
+          <p>Porções por embalagem: 30</p>
+          <p class="achado">Porção: 30 g (1 dosador) <b>Porção</b></p>
+          <table>
+            <thead><tr><th scope="col"><span class="so-leitor">Nutriente</span></th><th scope="col">100 g</th><th scope="col">30 g</th><th scope="col">%VD</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Valor energético (kcal)</th><td>350</td><td>105</td><td>5</td></tr>
+              <tr><th scope="row">Carboidratos (g)</th><td>16</td><td>4,8</td><td>2</td></tr>
+              <tr class="achado"><th scope="row">Proteínas (g)</th><td>70</td><td><mark>21</mark></td><td>42</td></tr>
+            </tbody>
+          </table>
+          <p class="ajuda">Neste exemplo: porção de 30 g e proteína na porção de 21 g.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">Quanto custa por mês?</h2>
+        <p class="apoio">Para a mesma quantidade de proteína por dia, veja quanto pó você usa, quanto o pacote dura e quanto gasta.</p>
+        <div class="formulario">
+          <Campo id="porDia" rotulo="Proteína do whey por dia" sufixo="g" ajuda="Só a parte que vem do whey, não a da comida." />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">No seu consumo</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Consumo de cada produto"><table id="tabela-consumo" class="compacta quebra"></table></div>
+        <ul class="marcos" id="marcos-consumo"></ul>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a fórmula?</summary>
+          <p class="formula">proteína do pacote = peso × proteína da porção ÷ porção</p>
+          <p class="formula">custo = preço com cupom ÷ proteína do pacote × 100</p>
+          <p>Um pacote de 900 g, com 21 g de proteína a cada 30 g, tem 630 g de proteína. Por R$ 134,90, cada 100 g de proteína custam R$ 21,41.</p></details>
+        <details><summary>Por que não comparar só o preço do pacote?</summary>
+          <p>Porque o pó não é só proteína. Um pacote mais barato, ou até maior, pode ter mais carboidrato e menos proteína. O custo por dose também engana quando as porções têm tamanhos diferentes.</p></details>
+        <details><summary>Dá para comparar concentrado com isolado?</summary>
+          <p>Sim, pelo custo da proteína. O isolado costuma ter mais proteína e menos lactose e custar mais. Se você precisa evitar lactose, o mais barato na conta pode não servir para você.</p></details>
+        <details><summary>E o frete?</summary>
+          <p>Some o frete ao preço. Se usar cupom, lembre que ele normalmente não vale para o frete: nesse caso, digite o valor final da compra e deixe o cupom vazio.</p></details>
+        <details><summary>O que a conta não avalia?</summary>
+          <p>Ela usa os números do rótulo e não mede qualidade, sabor, digestão ou se o rótulo está correto. Também não indica quanto consumir. Para isso, procure um nutricionista.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua comparação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/comparador-whey.js';
+</script>

@@ -1,0 +1,9 @@
+---
+/* Botões de escolha única. opcoes: [[valor, texto], ...]; a primeira vem marcada. */
+const { nome, rotulo, opcoes } = Astro.props;
+---
+<div class="escolha" role="radiogroup" aria-label={rotulo}>
+  {opcoes.map(([valor, texto], i) => (
+    <label><input type="radio" name={nome} value={valor} checked={i === 0}><span>{texto}</span></label>
+  ))}
+</div>

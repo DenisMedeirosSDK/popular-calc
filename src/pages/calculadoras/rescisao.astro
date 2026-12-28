@@ -1,0 +1,129 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Escolha from '../../components/Escolha.astro';
+import Selecao from '../../components/Selecao.astro';
+import { TABELAS } from '../../data/tabelas-trabalho.js';
+import { TIPOS } from '../../lib/rescisao.js';
+
+const { ano, inss, irrf } = TABELAS;
+const tipos = Object.entries(TIPOS).map(([valor, { nome }]) => [valor, nome]);
+---
+<Base
+  titulo={`Calculadora de rescisão ${ano} | popular.calc`}
+  descricao={`Calcule o acerto da demissão, do pedido de demissão ou do acordo: saldo de salário, aviso prévio, férias, décimo terceiro, FGTS e multa, com as tabelas de ${ano}.`}
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Trabalho</span>
+        <h1 class="titulo">Rescisão.</h1>
+        <p class="apoio">Para quem tem carteira assinada. Os números abaixo são um exemplo. Troque pelos seus.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <Selecao nome="tipo" rotulo="Como o contrato terminou" opcoes={tipos} ajuda="Na rescisão indireta, reconhecida pela Justiça, use demissão sem justa causa." />
+          <div class="par empilha">
+            <Campo id="admissao" rotulo="Data de entrada" tipo="date" />
+            <Campo id="saida" rotulo="Último dia de trabalho" tipo="date" />
+          </div>
+          <div class="par empilha">
+            <Campo id="salario" rotulo="Salário bruto por mês" prefixo="R$" />
+            <Campo id="variaveis" rotulo="Média mensal de extras" prefixo="R$" />
+          </div>
+          <div class="campo" id="bloco-aviso">
+            <p class="rotulo" aria-hidden="true">Aviso prévio</p>
+            <Escolha nome="aviso" rotulo="Aviso prévio" opcoes={[['indenizado', 'Pago sem trabalhar'], ['trabalhado', 'Trabalhado']]} />
+          </div>
+          <div class="campo" id="bloco-aviso-pedido" hidden>
+            <p class="rotulo" aria-hidden="true">Aviso prévio</p>
+            <Escolha nome="avisoPedido" rotulo="Aviso prévio no pedido de demissão" opcoes={[['cumprido', 'Cumprido ou dispensado'], ['naocumprido', 'Não cumprido']]} />
+          </div>
+          <Campo id="vencidas" rotulo="Férias vencidas e não tiradas" sufixo="períodos" ajuda="Cada 12 meses completos de trabalho dão um período. Use 0 se já tirou todas." />
+          <Campo id="decimoRecebido" rotulo="Décimo terceiro já recebido neste ano" prefixo="R$" />
+          <Campo id="fgts" rotulo="Saldo do FGTS desta empresa" prefixo="R$" ajuda="Veja no aplicativo FGTS. Deixe vazio para usar uma estimativa." />
+          <div class="campo" id="bloco-aniversario">
+            <p class="rotulo" aria-hidden="true">Escolheu o saque-aniversário do FGTS?</p>
+            <Escolha nome="aniversario" rotulo="Escolheu o saque-aniversário do FGTS" opcoes={[['nao', 'Não'], ['sim', 'Sim']]} />
+          </div>
+          <div class="par empilha">
+            <Campo id="dependentes" rotulo="Dependentes no imposto" />
+            <Campo id="outros" rotulo="Outros descontos" prefixo="R$" />
+          </div>
+        </form>
+        <p class="ajuda nota">Tabelas de {ano}: <a class="link" href={inss.fonte}>INSS</a> e <a class="link" href={irrf.fonte}>Receita Federal</a>.</p>
+        <p class="ajuda nota" id="aviso-ano" hidden></p>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua">A empresa paga a você</h2>
+        <p class="principal" id="principal"></p>
+        <p class="apoio resumo" id="frase"></p>
+        <dl class="numeros">
+          <div><dt>FGTS para sacar, com a multa</dt><dd id="fgts-sacar"></dd></div>
+          <div><dt>Tudo somado</dt><dd id="tudo"></dd></div>
+        </dl>
+        <h3 class="olho com-regua">Acerto com a empresa</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Acerto com a empresa"><table id="tabela-verbas" class="compacta quebra"></table></div>
+        <h3 class="olho com-regua entre">Fundo de garantia</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Fundo de garantia"><table id="tabela-fgts" class="compacta quebra"></table></div>
+        <ul class="marcos sem-topo" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Comparação</span>
+        <h2 class="titulo">E se a saída fosse outra?</h2>
+        <p class="apoio">As mesmas datas e o mesmo salário, em cada tipo de saída. O FGTS que não pode ser sacado continua seu, na conta.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Quanto você recebe em cada caso</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Comparação entre os tipos de saída"><table id="tabela-tipos" class="compacta quebra sem-barra"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Detalhes</span>
+        <h2 class="titulo">Como os meses foram contados.</h2>
+        <p class="apoio">O aviso pago sem trabalhar conta como tempo de casa. Por isso, ele pode aumentar as férias e o décimo terceiro.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Prazos do contrato</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Prazos do contrato"><table id="tabela-prazos" class="compacta quebra"></table></div>
+        <h3 class="olho com-regua entre">INSS e imposto de renda</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="INSS e imposto de renda"><table id="tabela-descontos" class="compacta quebra"></table></div>
+        <p class="ajuda nota">Aviso pago sem trabalhar e férias não tiradas não têm esses descontos na rescisão.</p>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>O que entra em cada tipo de saída?</summary>
+          <p>Saldo de salário e férias vencidas são devidos sempre. Décimo terceiro e férias proporcionais só não entram na justa causa. Aviso prévio e multa do FGTS dependem de a empresa ter encerrado o contrato: valem por inteiro na demissão sem justa causa e pela metade no acordo.</p></details>
+        <details><summary>Quais são as fórmulas?</summary>
+          <p class="formula">saldo de salário = salário / 30 × dias trabalhados no mês</p>
+          <p class="formula">aviso = (salário + extras) / 30 × (30 + 3 por ano completo, até 90)</p>
+          <p class="formula">proporcionais = (salário + extras) / 12 × meses</p>
+          <p>As férias recebem mais um terço. No acordo, o aviso pago sem trabalhar cai pela metade.</p></details>
+        <details><summary>Quando as férias são pagas em dobro?</summary>
+          <p>Quando a empresa deixa passar 12 meses depois que você ganhou o direito a elas. Com dois períodos vencidos, por exemplo, o mais antigo é pago em dobro e o mais recente, não.</p></details>
+        <details><summary>Quanto posso sacar do FGTS?</summary>
+          <p>Tudo, mais a multa de 40%, na demissão sem justa causa. No acordo, até 80% do saldo, mais a multa de 20%. No fim do contrato de experiência, tudo, sem multa. No pedido de demissão e na justa causa, o dinheiro fica na conta. Quem escolheu o saque-aniversário recebe só a multa, quando ela existe.</p></details>
+        <details><summary>Como a multa é calculada?</summary>
+          <p>Sobre tudo o que a empresa depositou, inclusive o que você já sacou, mais os depósitos do acerto. O FGTS do aviso pago sem trabalhar fica fora da multa, como decidiu o Tribunal Superior do Trabalho (Tema 255). Se você já fez saques, some esses valores ao saldo para chegar à multa certa.</p></details>
+        <details><summary>E se eu não cumprir o aviso no pedido de demissão?</summary>
+          <p>A empresa pode descontar 30 dias de salário. Ela também pode dispensar você do aviso, sem desconto.</p></details>
+        <details><summary>Tenho direito ao seguro-desemprego?</summary>
+          <p>Só na demissão sem justa causa ou na rescisão indireta, se você cumprir o tempo mínimo de trabalho. O valor não entra nesta conta.</p></details>
+        <details><summary>O que esta conta não inclui?</summary>
+          <p>Estabilidade, como a de gestantes, regras de acordo coletivo, pensão alimentícia, contrato de experiência encerrado antes do prazo, trabalho doméstico e férias reduzidas por faltas. Também não inclui os juros do FGTS estimado. Em caso de dúvida, procure o sindicato ou um advogado antes de assinar.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá os seus dados.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/rescisao.js';
+</script>

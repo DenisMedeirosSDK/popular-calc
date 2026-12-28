@@ -1,0 +1,40 @@
+---
+/* Menu com as calculadoras prontas, por grupo. Abre sem JavaScript; o script só ajuda a fechar. */
+import { calculadoras, endereco } from '../data/calculadoras.js';
+const { atual } = Astro.props;
+const prontas = calculadoras.filter((c) => c.slug);
+const grupos = [...new Set(prontas.map((c) => c.grupo))];
+---
+<nav class="menu" aria-label="Principal">
+  <details id="menu">
+    <summary>Calculadoras</summary>
+    <div class="painel">
+      <div class="painel-grupos">
+        {grupos.map((grupo) => (
+          <div>
+            <p class="olho">{grupo}</p>
+            <ul>
+              {prontas.filter((c) => c.grupo === grupo).map((c) => (
+                <li><a href={endereco(c)} aria-current={c.slug === atual ? 'page' : undefined}>{c.nome}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <a class="painel-todas" href="/#calculadoras">Ver todas, com descrição</a>
+    </div>
+  </details>
+</nav>
+
+<script>
+  const menu = document.getElementById('menu');
+  const fechar = () => { menu.open = false; };
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target) || e.target.closest('a')) fechar(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.open) return;
+    if (menu.contains(document.activeElement)) menu.querySelector('summary').focus();
+    fechar();
+  });
+  menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) fechar(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) fechar(); });
+</script>

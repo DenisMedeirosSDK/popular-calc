@@ -1,0 +1,51 @@
+---
+import '../styles/estilo.css';
+import Marca from '../components/Marca.astro';
+import Menu from '../components/Menu.astro';
+import { calculadoras, endereco } from '../data/calculadoras.js';
+
+const { titulo, descricao } = Astro.props;
+const prontas = calculadoras.filter((c) => c.slug);
+const atual = prontas.find((c) => Astro.url.pathname.startsWith(`/calculadoras/${c.slug}`))?.slug;
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{titulo}</title>
+  <meta name="description" content={descricao}>
+  <meta name="theme-color" content="#16181d">
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo" id="topo">
+    <div class="miolo">
+      <a class="marca" href="/" aria-label="popular.calc, início"><Marca /></a>
+      <Menu atual={atual} />
+    </div>
+  </header>
+
+  {/* A página inicial destaca a última calculadora aberta. Guarda só o nome dela, neste navegador. */}
+  {atual && <script is:inline define:vars={{ atual }}>try { localStorage.setItem('ultima-calculadora', atual); } catch { /* sem armazenamento */ }</script>}
+
+  <slot />
+
+  <footer class="rodape">
+    <div class="miolo">
+      <div class="marca" aria-hidden="true"><Marca /></div>
+      <p class="lema">Calculadoras para o dia a dia.</p>
+      <nav aria-label="Rodapé">
+        <a href="/">Início</a>
+        {prontas.map((c) => <a href={endereco(c)}>{c.nome}</a>)}
+        <a href="/#calculadoras">Todas as calculadoras</a>
+      </nav>
+      <div class="legal">
+        <span>Simulações não são recomendação de investimento</span>
+        <a href="#topo">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

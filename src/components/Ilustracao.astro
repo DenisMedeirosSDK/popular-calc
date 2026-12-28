@@ -1,0 +1,36 @@
+---
+/* Desenho de cada calculadora no banner da página inicial. Sem desenho para o slug, não mostra nada.
+   Área útil: 640 x 310, com a base em y = 290. */
+const { slug } = Astro.props;
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const barra = (x, altura, l = 26) => `M${x} 290V${290 - altura}h${l}V290`;
+const curva = (f, de = 60, ate = 580) => 'M' + seq(41, (i) => `${de + ((ate - de) * i) / 40} ${(290 - f(i / 40)).toFixed(1)}`).join('L');
+const dia = (i) => `M${70 + (i % 10) * 51} ${70 + Math.floor(i / 10) * 66}h40v52h-40z`;
+
+/* cinza: contornos de apoio; forte: linha de destaque; cheio: forma de destaque; tracejado: referência; ponto: [x, y] */
+const desenhos = {
+  'juros-compostos': { cinza: seq(9, (i) => barra(138 + i * 52, 237 * (Math.exp(2.4 * (i + 1.75) / 10) - 1) / (Math.exp(2.4) - 1))),
+    forte: curva((t) => 237 * (Math.exp(2.4 * t) - 1) / (Math.exp(2.4) - 1)), ponto: [580, 53] },
+  'conversor-de-taxas': { cinza: seq(12, (i) => barra(60 + i * 32, 18 * (i + 1), 20)), cheio: [barra(490, 232, 90)], tracejado: 'M60 58H490' },
+  financiamento: { cinza: seq(10, (i) => barra(60 + i * 55, 230 - i * 17, 30)), forte: 'M50 128H590' },
+  'simulador-cdi': { cinza: [curva((t) => 110 * t ** 1.25), curva((t) => 175 * t ** 1.4)], forte: curva((t) => 235 * t ** 1.5), ponto: [580, 55] },
+  'meta-financeira': { cinza: seq(9, (i) => barra(60 + i * 55, 22 * (i + 1))), cheio: [barra(555, 220)], tracejado: 'M50 70H590' },
+  aposentadoria: { cinza: ['M340 290V45'], forte: curva((t) => (t < 0.54 ? 225 * (t / 0.54) ** 1.9 : 225 * (1 - ((t - 0.54) / 0.46) ** 1.6))), ponto: [340, 65] },
+  'salario-liquido': { cinza: [barra(70, 235, 100), 'M205 55h100v48h-100z', 'M340 103h100v38h-100z'], cheio: [barra(475, 149, 100)] },
+  ferias: { base: false, cinza: seq(10, (i) => dia(20 + i)), cheio: seq(20, dia) },
+  'decimo-terceiro': { cinza: seq(12, (i) => barra(56 + i * 40, 130)), cheio: [barra(540, 220, 36)] },
+  'comparador-whey': { cinza: ['M110 290V110h170v180', 'M125 110V82h140v28', 'M110 220h170', 'M360 110V82h140v28', 'M345 290V110h170v180'], cheio: ['M345 290V150h170v140'] },
+  rescisao: { base: false, cinza: [250, 400, 330, 190].map((l, i) => `M70 ${40 + i * 44}h${l}v24h-${l}z`), cheio: ['M70 234h500v36h-500z'], tracejado: 'M70 218H570' },
+};
+const d = desenhos[slug];
+---
+{d && (
+  <svg viewBox="0 0 640 310" fill="none" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+    <g stroke="#6d727c">{d.cinza.map((p) => <path d={p} />)}</g>
+    {d.cheio && <g stroke="#ea6a64" stroke-width="2" fill="#ea6a64" fill-opacity=".16">{d.cheio.map((p) => <path d={p} />)}</g>}
+    {d.tracejado && <path d={d.tracejado} stroke="#a3a7b0" stroke-dasharray="6 5" />}
+    {d.base !== false && <path d="M30 290H610" stroke="#dcdee3" />}
+    {d.forte && <path d={d.forte} stroke="#ea6a64" stroke-width="2.5" stroke-linecap="round" />}
+    {d.ponto && <circle cx={d.ponto[0]} cy={d.ponto[1]} r="6" fill="#ea6a64" stroke="#1c1f24" stroke-width="2" />}
+  </svg>
+)}

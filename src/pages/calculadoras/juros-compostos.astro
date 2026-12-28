@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Taxas from '../../components/Taxas.astro';
+import Prazo from '../../components/Prazo.astro';
+import Escolha from '../../components/Escolha.astro';
+---
+<Base
+  titulo="Calculadora de juros compostos | popular.calc"
+  descricao="Simule juros compostos com aportes mensais e taxa ao mês ou ao ano. Gráfico de evolução, cenários e tabela mês a mês."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Juros compostos.</h1>
+        <p class="apoio">Os números abaixo são um exemplo. Troque pelos seus e o resultado muda na hora.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="par empilha">
+              <Campo id="inicial" rotulo="Valor inicial" prefixo="R$" />
+              <Campo id="aporte" rotulo="Aporte mensal" prefixo="R$" />
+          </div>
+          <Taxas />
+          <Prazo />
+          <Campo id="inflacao" rotulo="Inflação ao ano (opcional)" sufixo="%" ajuda="Mostra quanto o valor final compraria em dinheiro de hoje." />
+        </form>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-final">Valor final</h2>
+        <p class="principal" id="final"></p>
+        <dl class="numeros">
+          <div><dt>Total investido</dt><dd id="investido"></dd></div>
+          <div><dt>Total em juros</dt><dd id="juros"></dd></div>
+          <div id="bloco-hoje" hidden><dt>Em dinheiro de hoje</dt><dd id="hoje"></dd></div>
+        </dl>
+        <div id="grafico-evolucao"></div>
+        <ul class="marcos" id="marcos"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se a taxa mudar?</h2>
+        <p class="apoio">Taxas variam. Compare o seu cenário com um rendimento menor e um maior, mantendo aporte e prazo.</p>
+        <div class="formulario">
+              <Campo id="variacao" rotulo="Diferença entre os cenários" sufixo="p.p. ao ano" ajuda="Pontos percentuais somados e subtraídos da taxa anual." />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Saldo em cada cenário</h3>
+        <div id="grafico-cenarios"></div>
+        <div class="rolagem lado-tabela" tabindex="0" role="region" aria-label="Tabela de cenários"><table id="tabela-cenarios"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se você esperar mais?</h2>
+        <p class="apoio">A mesma taxa e o mesmo aporte em prazos diferentes. Quanto maior o prazo, maior a parte do saldo que vem dos juros.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Saldo por prazo</h3>
+        <div class="legenda"><span class="legenda-item"><i class="chave-linha s-apagada" style="height:8px"></i>Investido</span><span class="legenda-item"><i class="chave-linha s-destaque" style="height:8px"></i>Juros</span></div>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Tabela por prazo"><table id="tabela-prazos"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="ferramentas">
+        <div>
+          <span class="olho">Detalhes</span>
+          <h2 class="titulo">Período a período.</h2>
+        </div>
+        <div>
+          <Escolha nome="grupo" rotulo="Agrupar a tabela" opcoes={[['a', 'Por ano'], ['m', 'Por mês']]} />
+          <button class="botao" type="button" id="baixar">Baixar tabela (CSV)</button>
+        </div>
+      </div>
+      <div class="resultados rolagem alta" tabindex="0" role="region" aria-label="Tabela período a período"><table id="tabela-periodos"></table></div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a fórmula?</summary>
+          <p class="formula">M = C × (1 + i)^n + A × ((1 + i)^n − 1) / i</p>
+          <p>M é o valor final, C o valor inicial, A o aporte mensal, i a taxa ao mês e n o número de meses.</p></details>
+        <details><summary>Por que 1% ao mês não é 12% ao ano?</summary>
+          <p>Porque os juros de cada mês também rendem nos meses seguintes. 1% ao mês equivale a 12,68% ao ano, e 12% ao ano equivalem a 0,95% ao mês. Se um contrato informa uma taxa nominal, como “12% ao ano com capitalização mensal”, divida por 12 e use o campo de juros ao mês.</p></details>
+        <details><summary>Quando o aporte entra na conta?</summary>
+          <p>No fim de cada mês, então ele começa a render no mês seguinte. Calculadoras que consideram o aporte no começo do mês mostram um valor um pouco maior.</p></details>
+        <details><summary>O resultado já desconta imposto de renda?</summary>
+          <p>Não. Também não entram taxas de administração nem custódia. O resultado é bruto e supõe a mesma taxa em todo o período.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua simulação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/juros-compostos.js';
+</script>

@@ -1,0 +1,12 @@
+---
+/* Par de campos de juros: um é digitado, o outro é a taxa equivalente. */
+import Campo from './Campo.astro';
+---
+<fieldset class="taxas">
+  <legend class="so-leitor">Taxa de juros</legend>
+  <div class="par">
+    <Campo id="taxaMes" rotulo="Juros ao mês" sufixo="%" />
+    <Campo id="taxaAno" rotulo="Juros ao ano" sufixo="%" />
+  </div>
+  <p class="ajuda">Preencha uma das duas. A outra é calculada como taxa equivalente.</p>
+</fieldset>

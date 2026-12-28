@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Taxas from '../../components/Taxas.astro';
+---
+<Base
+  titulo="Calculadora de aposentadoria | popular.calc"
+  descricao="Veja quanto juntar para se aposentar, até que idade o dinheiro dura e quanto guardar por mês. Valores em dinheiro de hoje, já com a inflação."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Aposentadoria.</h1>
+        <p class="apoio">Os números abaixo são um exemplo. Troque pelos seus. Todos os valores são em dinheiro de hoje.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="par">
+            <Campo id="idade" rotulo="Sua idade" sufixo="anos" />
+            <Campo id="aposentar" rotulo="Aposentar aos" sufixo="anos" />
+          </div>
+          <div class="par empilha">
+            <Campo id="patrimonio" rotulo="Já tenho guardado" prefixo="R$" />
+            <Campo id="aporte" rotulo="Guardo por mês" prefixo="R$" />
+          </div>
+          <div class="par empilha">
+            <Campo id="renda" rotulo="Renda desejada por mês" prefixo="R$" />
+            <Campo id="outras" rotulo="INSS e outras rendas" prefixo="R$" />
+          </div>
+          <Campo id="ate" rotulo="O dinheiro deve durar até os" sufixo="anos" ajuda="Pense em uma idade avançada, para ter folga." />
+          <Taxas />
+          <Campo id="inflacao" rotulo="Inflação ao ano" sufixo="%" ajuda="É descontada dos juros. Aportes e renda sobem junto com ela." />
+        </form>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-principal">Resultado</h2>
+        <p class="principal" id="principal"></p>
+        <p class="ajuda" id="apoio-outras"></p>
+        <dl class="numeros">
+          <div><dt id="rotulo-acumulado">Patrimônio ao se aposentar</dt><dd id="acumulado"></dd></div>
+          <div><dt id="rotulo-necessario">Patrimônio necessário</dt><dd id="necessario"></dd></div>
+        </dl>
+        <div id="grafico-patrimonio"></div>
+        <ul class="marcos" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se você parar antes ou depois?</h2>
+        <p class="apoio">Cada ano a mais de trabalho ajuda duas vezes: você junta por mais tempo e usa o dinheiro por menos tempo.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Plano por idade de aposentadoria</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Plano por idade de aposentadoria"><table id="tabela-idades"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se render menos?</h2>
+        <p class="apoio">Em prazos longos, uma pequena diferença na taxa muda muito o resultado. Confira antes de confiar em um número só.</p>
+        <div class="formulario">
+          <Campo id="variacao" rotulo="Diferença entre os cenários" sufixo="p.p. ao ano" ajuda="Pontos percentuais somados e subtraídos da taxa anual." />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Plano em cada cenário</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cenários de taxa"><table id="tabela-taxas"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="ferramentas">
+        <div>
+          <span class="olho">Detalhes, em dinheiro de hoje</span>
+          <h2 class="titulo">Ano a ano.</h2>
+        </div>
+        <div><button class="botao" type="button" id="baixar">Baixar tabela (CSV)</button></div>
+      </div>
+      <div class="resultados rolagem alta" tabindex="0" role="region" aria-label="Tabela ano a ano"><table id="tabela-periodos"></table></div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>O que significa “dinheiro de hoje”?</summary>
+          <p>Uma renda de R$ 5.000 aqui quer dizer o que R$ 5.000 compram hoje. No futuro, o número na conta será maior, mas o poder de compra será o mesmo. Por isso a calculadora desconta a inflação dos juros.</p></details>
+        <details><summary>Quais são as fórmulas?</summary>
+          <p class="formula">taxa real = (1 + juros) / (1 + inflação) − 1</p>
+          <p class="formula">patrimônio necessário = R × (1 − (1 + i)^−n) / i</p>
+          <p>R é a retirada mensal, i a taxa real ao mês e n o número de meses de aposentadoria. Antes disso, o patrimônio cresce com os aportes e os juros, mês a mês.</p></details>
+        <details><summary>Preciso aumentar o aporte com o tempo?</summary>
+          <p>Sim. A conta supõe que o valor guardado acompanha a inflação. Se você guardar sempre o mesmo número de reais, vai juntar menos do que aparece aqui.</p></details>
+        <details><summary>A calculadora estima o INSS?</summary>
+          <p>Não. Consulte a simulação oficial no Meu INSS e coloque o valor no campo “INSS e outras rendas”. A conta supõe que essa renda começa junto com a aposentadoria e acompanha a inflação.</p></details>
+        <details><summary>Que taxa de juros devo usar?</summary>
+          <p>Prefira uma taxa prudente e já descontada de impostos e custos. A mesma taxa vale para todo o plano, mas muita gente escolhe investimentos mais seguros, que rendem menos, perto de se aposentar. A tabela de cenários ajuda a ver esse efeito.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua simulação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/aposentadoria.js';
+</script>

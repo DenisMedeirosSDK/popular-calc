@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Escolha from '../../components/Escolha.astro';
+import Selecao from '../../components/Selecao.astro';
+
+const periodos = [['dia', 'Dia'], ['mes', 'Mês'], ['bimestre', 'Bimestre'], ['trimestre', 'Trimestre'], ['semestre', 'Semestre'], ['ano', 'Ano']];
+const capitalizacoes = [['dia', 'Diária'], ['mes', 'Mensal'], ['bimestre', 'Bimestral'], ['trimestre', 'Trimestral'], ['semestre', 'Semestral'], ['ano', 'Anual']];
+---
+<Base
+  titulo="Conversor de taxas de juros | popular.calc"
+  descricao="Converta taxa de juros ao mês, ao ano e ao dia. Taxa efetiva e nominal, com capitalização e base de 252, 360 ou 365 dias."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Conversor de taxas.</h1>
+        <p class="apoio">Os números abaixo são um exemplo. Troque pelos seus e o resultado muda na hora.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <Campo id="taxa" rotulo="Taxa de juros" sufixo="%" />
+          <div class="par">
+            <Selecao nome="de" rotulo="Período da taxa" opcoes={periodos} />
+            <Selecao nome="para" rotulo="Converter para" opcoes={periodos} />
+          </div>
+          <div class="campo">
+            <p class="rotulo" aria-hidden="true">Tipo da taxa informada</p>
+            <Escolha nome="tipo" rotulo="Tipo da taxa informada" opcoes={[['efetiva', 'Efetiva'], ['nominal', 'Nominal']]} />
+            <p class="ajuda">Use nominal quando o contrato disser algo como “12% ao ano, com capitalização mensal”.</p>
+          </div>
+          <div id="bloco-capitalizacao" hidden><Selecao nome="capitalizacao" rotulo="Capitalização" opcoes={capitalizacoes} /></div>
+          <Selecao nome="base" rotulo="Dias no ano" opcoes={[['365', '365 dias corridos'], ['360', '360 dias, ano comercial'], ['252', '252 dias úteis']]}
+            ajuda="Só muda as contas com taxa ao dia. CDI e Selic usam 252 dias úteis." />
+        </form>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-principal">Taxa efetiva</h2>
+        <p class="principal" id="principal"></p>
+        <p class="apoio resumo" id="frase"></p>
+        <ul class="marcos" id="frases"></ul>
+        <h3 class="olho com-regua entre">Em todos os períodos</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Taxa em todos os períodos"><table id="tabela-taxas" class="compacta"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">Por que não basta multiplicar?</h2>
+        <p class="apoio">Cada mês rende também sobre os juros dos meses anteriores. A diferença é pequena no começo e cresce com o tempo.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Taxa acumulada em 5 anos</h3>
+        <div id="grafico-taxa"></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Comparação</span>
+        <h2 class="titulo">O peso da capitalização.</h2>
+        <p class="apoio" id="apoio-capitalizacao"></p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Mesma taxa nominal, resultados diferentes</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Efeito da capitalização"><table id="tabela-capitalizacao" class="compacta"></table></div>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a fórmula?</summary>
+          <p class="formula">taxa nova = (1 + taxa)^(períodos por ano da taxa informada / períodos por ano da taxa nova) − 1</p>
+          <p>Um ano tem 12 meses, 6 bimestres, 4 trimestres e 2 semestres. Para converter 1% ao mês em taxa ao ano: 1,01 elevado a 12, menos 1, que dá 12,68%.</p></details>
+        <details><summary>Qual é a diferença entre taxa efetiva e nominal?</summary>
+          <p>A efetiva é o que rende de fato no período. A nominal é só um jeito de anunciar: ela é dividida pelo número de capitalizações, e os juros se acumulam a cada uma. Por isso, 12% ao ano nominal com capitalização mensal rende 12,68% ao ano.</p></details>
+        <details><summary>O que é capitalização?</summary>
+          <p>É o momento em que os juros são somados ao saldo e passam a render também. Na capitalização mensal, isso acontece uma vez por mês.</p></details>
+        <details><summary>Quando usar 252, 360 ou 365 dias?</summary>
+          <p>Use 252 para CDI, Selic e investimentos que contam dias úteis. Use 360 quando o contrato falar em ano comercial e 365 para dias corridos. A escolha só muda as contas que envolvem taxa ao dia.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua conversão.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/conversor-de-taxas.js';
+</script>

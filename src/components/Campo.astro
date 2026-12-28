@@ -1,0 +1,16 @@
+---
+/* Campo numérico, ou de data com tipo="date", com rótulo, unidade, ajuda e espaço para a mensagem de erro. */
+const { id, rotulo, prefixo, sufixo, ajuda, tipo = 'text' } = Astro.props;
+const descricao = [`${id}-erro`, ajuda && `${id}-ajuda`].filter(Boolean).join(' ');
+---
+<div class="campo">
+  <label for={id}>{rotulo}</label>
+  <div class="caixa">
+    {prefixo && <span>{prefixo}</span>}
+    <input id={id} type={tipo} inputmode={tipo === 'text' ? 'decimal' : undefined} autocomplete="off" aria-describedby={descricao}>
+    {sufixo && <span>{sufixo}</span>}
+  </div>
+  {ajuda && <p class="ajuda" id={`${id}-ajuda`}>{ajuda}</p>}
+  <slot />
+  <p class="erro" id={`${id}-erro`} hidden></p>
+</div>

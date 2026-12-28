@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import Taxas from '../../components/Taxas.astro';
+import Prazo from '../../components/Prazo.astro';
+import Escolha from '../../components/Escolha.astro';
+
+const sistemas = [['sac', 'SAC'], ['price', 'Price']];
+---
+<Base
+  titulo="Calculadora de financiamento SAC e Price | popular.calc"
+  descricao="Compare parcelas, juros totais e saldo devedor nos sistemas SAC e Price. Simule amortização extra e veja a tabela completa."
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Finanças</span>
+        <h1 class="titulo">Financiamento: SAC e Price.</h1>
+        <p class="apoio">Os números abaixo são um exemplo. Troque pelos seus e compare os dois sistemas na hora.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <div class="par empilha">
+            <Campo id="valor" rotulo="Valor do bem" prefixo="R$" />
+            <Campo id="entrada" rotulo="Entrada" prefixo="R$">
+              <button class="atalho" type="button" id="entrada-20">Usar 20% do valor do bem</button>
+            </Campo>
+          </div>
+          <Taxas />
+          <Prazo />
+        </form>
+        <p class="ajuda nota">Seguros, tarifas e correção pela TR não entram na conta. A parcela do banco costuma ser maior.</p>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua" id="rotulo-resultado">Resultado</h2>
+        <dl class="disputa">
+          <div><dt><i class="chave-linha s-destaque"></i>SAC, primeira parcela</dt><dd id="sac-primeira"></dd><dd class="ajuda">Diminui todo mês</dd></div>
+          <div><dt><i class="chave-linha s-azul"></i>Price, primeira parcela</dt><dd id="price-primeira"></dd><dd class="ajuda">Igual do começo ao fim</dd></div>
+        </dl>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Resumo dos dois sistemas"><table id="tabela-resumo" class="compacta"></table></div>
+        <ul class="marcos sem-topo" id="frases"></ul>
+        <h3 class="olho com-regua entre">Valor da parcela</h3>
+        <div id="grafico-parcelas"></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">Quanto falta pagar?</h2>
+        <p class="apoio">No SAC, a dívida cai no mesmo ritmo todo mês. Na Price, a amortização começa menor e cresce com o tempo, por isso a dívida demora mais a baixar.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Saldo devedor</h3>
+        <div id="grafico-saldo"></div>
+        <ul class="marcos" id="frase-saldo"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se você pagar um extra?</h2>
+        <p class="apoio">Um valor a mais todo mês abate direto da dívida. Aqui ele reduz o prazo e mantém a parcela.</p>
+        <div class="formulario">
+          <Campo id="extra" rotulo="Amortização extra por mês" prefixo="R$" />
+          <div class="campo">
+            <p class="rotulo" aria-hidden="true">Sistema no gráfico</p>
+            <Escolha nome="sistemaExtra" rotulo="Sistema no gráfico" opcoes={sistemas} />
+          </div>
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Saldo devedor com e sem extra</h3>
+        <div id="grafico-extra"></div>
+        <div class="rolagem lado-tabela" tabindex="0" role="region" aria-label="Efeito da amortização extra"><table id="tabela-extra"></table></div>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="ferramentas">
+        <div>
+          <span class="olho">Detalhes, sem o extra</span>
+          <h2 class="titulo">Parcela a parcela.</h2>
+        </div>
+        <div>
+          <Escolha nome="sistemaTabela" rotulo="Sistema da tabela" opcoes={sistemas} />
+          <Escolha nome="grupo" rotulo="Agrupar a tabela" opcoes={[['a', 'Por ano'], ['m', 'Por mês']]} />
+          <button class="botao" type="button" id="baixar">Baixar tabela (CSV)</button>
+        </div>
+      </div>
+      <div class="resultados rolagem alta" tabindex="0" role="region" aria-label="Tabela período a período"><table id="tabela-periodos"></table></div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Qual é a diferença entre SAC e Price?</summary>
+          <p>No SAC (Sistema de Amortização Constante), você abate a mesma parte da dívida todo mês. Como os juros caem junto com a dívida, a parcela diminui. Na tabela Price, a parcela é sempre igual: com o tempo, a parte de juros diminui e a de amortização cresce.</p></details>
+        <details><summary>Quais são as fórmulas?</summary>
+          <p class="formula">SAC: parcela = V / n + saldo devedor × i</p>
+          <p class="formula">Price: parcela = V × i / (1 − (1 + i)^−n)</p>
+          <p>V é o valor financiado, i a taxa ao mês e n o número de parcelas.</p></details>
+        <details><summary>Qual compensa mais?</summary>
+          <p>Com a mesma taxa e o mesmo prazo, o SAC cobra menos juros no total. A Price começa com uma parcela menor, o que pode ajudar quem está com o orçamento apertado no início.</p></details>
+        <details><summary>Por que a parcela do banco é diferente?</summary>
+          <p>O banco pode somar seguros, tarifas e impostos, e alguns contratos corrigem a dívida pela TR ou pela inflação. Para comparar propostas, olhe o CET (Custo Efetivo Total), que reúne esses custos.</p></details>
+        <details><summary>Qual taxa devo usar?</summary>
+          <p>Use a taxa efetiva do contrato. Se você só tem a nominal, como “10% ao ano com capitalização mensal”, divida por 12 e preencha o campo de juros ao mês.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá a sua simulação.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/financiamento.js';
+</script>

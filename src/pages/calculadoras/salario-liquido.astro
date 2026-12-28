@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Campo from '../../components/Campo.astro';
+import { TABELAS } from '../../data/tabelas-trabalho.js';
+
+const { ano, inss, irrf } = TABELAS;
+const reais = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+---
+<Base
+  titulo={`Calculadora de salário líquido ${ano} | popular.calc`}
+  descricao={`Veja quanto do salário cai na conta depois de INSS e imposto de renda, com as tabelas de ${ano}. Simule aumentos e veja a conta passo a passo.`}
+>
+  <main id="conteudo" class="miolo">
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Trabalho</span>
+        <h1 class="titulo">Salário líquido.</h1>
+        <p class="apoio">Para quem tem carteira assinada. Os números abaixo são um exemplo. Troque pelos seus.</p>
+        <form class="formulario" id="formulario" novalidate>
+          <Campo id="salario" rotulo="Salário bruto por mês" prefixo="R$" ajuda="Inclua horas extras, comissões e adicionais do mês." />
+          <Campo id="dependentes" rotulo="Dependentes no imposto de renda" />
+          <Campo id="pensao" rotulo="Pensão alimentícia" prefixo="R$" ajuda="Só a definida pela Justiça ou em escritura. Ela diminui o imposto." />
+          <Campo id="outros" rotulo="Outros descontos" prefixo="R$" ajuda="Vale-transporte, plano de saúde, refeição e outros." />
+        </form>
+        <p class="ajuda nota">Tabelas de {ano}: <a class="link" href={inss.fonte}>INSS</a> e <a class="link" href={irrf.fonte}>Receita Federal</a>.</p>
+        <p class="ajuda nota" id="aviso-ano" data-ano={ano} hidden></p>
+      </div>
+      <div class="resultados">
+        <h2 class="olho com-regua">Salário líquido</h2>
+        <p class="principal" id="principal"></p>
+        <p class="apoio resumo" id="frase"></p>
+        <h3 class="olho com-regua entre">Para onde vai o salário</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Descontos do salário"><table id="tabela-descontos" class="compacta"></table></div>
+        <ul class="marcos sem-topo" id="frases"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Projeção</span>
+        <h2 class="titulo">E se você receber um aumento?</h2>
+        <p class="apoio">O aumento não chega inteiro à conta. Entre {reais(irrf.reducao.totalAte)} e {reais(irrf.reducao.parcialAte)} de salário bruto, fica ainda menos, porque a redução do imposto diminui a cada real a mais.</p>
+        <div class="formulario">
+          <Campo id="aumento" rotulo="Aumento" sufixo="%" />
+          <Campo id="desejado" rotulo="Quero receber líquido" prefixo="R$" />
+        </div>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">Quanto do aumento fica com você</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Efeito do aumento"><table id="tabela-aumentos" class="compacta"></table></div>
+        <ul class="marcos sem-topo" id="frase-desejado"></ul>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Comparação</span>
+        <h2 class="titulo">Quanto pesa em cada salário?</h2>
+        <p class="apoio">O INSS para de subir no teto, de {reais(inss.faixas.at(-1).ate)}. O imposto de renda começa a aparecer acima de {reais(irrf.reducao.totalAte)} e segue crescendo.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">INSS e imposto, em % do salário bruto</h3>
+        <div id="grafico-peso"></div>
+      </div>
+    </section>
+
+    <section class="cartao duas">
+      <div>
+        <span class="olho">Detalhes</span>
+        <h2 class="titulo">Passo a passo.</h2>
+        <p class="apoio">A mesma conta do holerite. A empresa pode arredondar de outro jeito, com diferença de centavos.</p>
+      </div>
+      <div class="resultados">
+        <h3 class="olho com-regua">1. INSS, faixa por faixa</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do INSS"><table id="tabela-inss" class="compacta"></table></div>
+        <h3 class="olho com-regua entre">2. Imposto de renda</h3>
+        <div class="rolagem" tabindex="0" role="region" aria-label="Cálculo do imposto de renda"><table id="tabela-irrf" class="compacta quebra"></table></div>
+      </div>
+    </section>
+
+    <section class="perguntas duas">
+      <div><h2 class="titulo">Como a conta é feita.</h2></div>
+      <div>
+        <details><summary>Quem recebe até {reais(irrf.reducao.totalAte)} paga imposto de renda?</summary>
+          <p>Não há desconto de imposto no salário. A Lei nº 15.270, de 2025, criou uma redução que zera o imposto até esse valor. Entre {reais(irrf.reducao.totalAte)} e {reais(irrf.reducao.parcialAte)}, a redução vai diminuindo. Acima disso, ela não existe.</p></details>
+        <details><summary>Como o INSS é calculado?</summary>
+          <p>Cada alíquota vale só para a parte do salário que está dentro da faixa. Quem passa para a faixa de 14% não paga 14% sobre tudo.</p></details>
+        <details><summary>Como o imposto de renda é calculado?</summary>
+          <p class="formula">imposto = (salário − deduções) × alíquota − parcela a deduzir − redução</p>
+          <p>As deduções são o INSS, {reais(irrf.dependente)} por dependente e a pensão. Se a soma for menor que {reais(irrf.simplificado)}, vale o desconto simplificado desse valor no lugar dela. A calculadora escolhe a opção com menos imposto.</p></details>
+        <details><summary>Para quem esta conta não serve?</summary>
+          <p>Para autônomos, MEI, servidores com previdência própria, aposentados e estagiários, que têm outras regras. Quem tem mais de um emprego também pode ter descontos diferentes, porque as rendas se somam.</p></details>
+        <details><summary>E as férias, o décimo terceiro e a participação nos lucros?</summary>
+          <p>São calculados à parte, com regras próprias. Não some esses valores ao salário do mês.</p></details>
+        <details><summary>Quanto é descontado de vale-transporte?</summary>
+          <p>No máximo 6% do salário básico, e nunca mais do que o custo das passagens. Coloque o valor do holerite em “Outros descontos”.</p></details>
+        <details><summary>Meus dados são enviados para algum lugar?</summary>
+          <p>Não. A conta é feita no seu navegador. Os valores ficam no endereço da página, então quem receber o link completo verá o seu salário.</p></details>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/salario-liquido.js';
+</script>
